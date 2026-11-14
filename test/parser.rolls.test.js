@@ -87,3 +87,35 @@ test('parseRollTable 支援 godfat 2026-09 新版 minor_/major_ 稀有度 class 
   assert.equal(cells.get('5A').rarity, 'legend'); // legend_fest 正規化為 legend
   assert.equal(cells.get('5B').rarity, 'uber_fest'); // fest 優先判定
 });
+
+test('parseRollTable 支援 godfat 2026-11 新版 pick(\'<pos>\', event) 格式（含 G、R、RG）', () => {
+  const tableHtml =
+    '<table><tbody>' +
+    '<tr><td class="position cat pick rare next_position" onclick="pick(\'1A\', event)"><span><a>稀有貓</a> <a>🐾</a></span></td>' +
+    '<td class="position cat pick uber" onclick="pick(\'1AG\', event)"><span><a>保證貓</a> <a>🐾</a> -&gt; 11B</span></td>' +
+    '<td class="position cat pick rare" onclick=\'pick("1B", event)\'><span><a>稀有B</a> <a>🐾</a></span></td></tr>' +
+    '<tr><td class="position cat pick rare" onclick="pick(\'2A\', event)"><span><a>重複稀有貓</a> <a>🐾</a></span></td>' +
+    '<td class="position cat pick rare" onclick="pick(\'2AR\', event)"><span><a>重抽貓</a> <a>🐾</a> -&gt; 3B</span></td>' +
+    '<td class="position cat pick uber" onclick="pick(\'2ARG\', event)"><span><a>撞名保證貓</a> <a>🐾</a> -&gt; 12B</span></td></tr>' +
+    '</tbody></table>';
+  const { cells, hasGuaranteed } = parseRollTable(parseHTML(tableHtml).document);
+
+  assert.equal(hasGuaranteed, true);
+  assert.equal(cells.size, 3);
+
+  const c1A = cells.get('1A');
+  assert.equal(c1A.name, '稀有貓');
+  assert.equal(c1A.isNext, true);
+  assert.equal(c1A.guaranteed?.name, '保證貓');
+  assert.equal(c1A.guaranteed?.to, '11B');
+
+  const c1B = cells.get('1B');
+  assert.equal(c1B.name, '稀有B');
+
+  const c2A = cells.get('2A');
+  assert.equal(c2A.name, '重複稀有貓');
+  assert.equal(c2A.dupe?.name, '重抽貓');
+  assert.equal(c2A.dupe?.to, '3B');
+  assert.equal(c2A.dupeGuaranteed?.name, '撞名保證貓');
+  assert.equal(c2A.dupeGuaranteed?.to, '12B');
+});
