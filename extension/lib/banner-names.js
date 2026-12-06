@@ -31,16 +31,16 @@ const RULES = [
   [/梅露可/, '梅露可物語'],
   [/曼波魚/, '曼波魚'],
   // Uber 系列（依名稱關鍵字，跨不同 ID/改字仍可命中）
-  [/偉大神們|眾神/, '天神'],
-  [/即戰力/, '爆蛋'],
+  [/偉大神們|眾神|巨神宙斯/, '天神'],
+  [/即戰力|超激烈爆彈/, '爆蛋'],
   [/古代勇者/, '古代勇者'],
   [/龍族|龍皇/, '龍族'],
-  [/正義.{0,6}黑暗|暗黑英雄|救世主/, '黑暗英雄'],
+  [/正義.{0,6}黑暗|暗黑?英雄|救世主/, '黑暗英雄'],
   [/不明貓/, '不明貓'],
   [/精靈/, '小精靈'],
-  [/異世界/, '異世界美少女'],
-  [/電子空間|電腦少女/, '電腦少女'],
-  [/戰國武將/, '戰國武將'],
+  [/異世界|怪物萌娘/, '異世界美少女'],
+  [/電子空間|電腦少女|電腦學園/, '電腦少女'],
+  [/戰國武將|戰國武神|巴薩拉斯/, '戰國武將'],
   [/特別精選/, '精選轉蛋'],
   [/特麗希/, '特麗希'],
   [/史塔爾/, '史塔爾'],
@@ -52,6 +52,7 @@ const RULES = [
 ];
 
 const DATE_PREFIX = /^\s*\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}\s*:\s*/;
+const TAG_PREFIX = /^\[[GSPL]\]\s*/; // godfat 2026-11 起加的場次屬性標籤（Guaranteed/Step-up/Platinum/Legend）
 const DATE_RANGE = /(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})/;
 
 // 由 godfat option 文字取出日期區間字串「YYYY-MM-DD~YYYY-MM-DD」；無則回空字串
@@ -60,15 +61,16 @@ export function bannerDateRange(text) {
   return m ? `${m[1]}~${m[2]}` : '';
 }
 
-// 由 godfat 名稱（可含日期前綴）推導簡稱
+// 由 godfat 名稱（可含日期前綴與 [G]/[S]/[P]/[L] 標籤）推導簡稱
 export function shortBannerName(text) {
-  const name = (text || '').replace(DATE_PREFIX, '');
+  const name = (text || '').replace(DATE_PREFIX, '').replace(TAG_PREFIX, '');
   for (const [re, short] of RULES) if (re.test(name)) return short;
   return fallback(name);
 }
 
 function fallback(name) {
-  let s = name.replace(/[★☆].*$/su, ''); // 去掉「★點圖確認詳細吧!!」等罐頭字
+  let s = name.replace(/\s+-\s+.*$/u, ''); // godfat 2026-12 起格式為「卡池名 - 活動說明」，只留卡池名
+  s = s.replace(/[★☆].*$/su, ''); // 去掉「★點圖確認詳細吧!!」等罐頭字
   s = s.replace(/[！!。，、\s]+$/u, '').trim();
   if (s.length > 12) s = s.slice(0, 12) + '…';
   return s || name;

@@ -73,3 +73,28 @@ test('bannerDateRange', () => {
   assert.equal(bannerDateRange('2026-06-19 ~ 2026-06-22: 異世界召喚'), '2026-06-19~2026-06-22');
   assert.equal(bannerDateRange('沒有日期的字串'), '');
 });
+
+test('shortBannerName 支援 godfat 2026-11/12 新版標籤前綴與「卡池名 - 說明」格式', () => {
+  assert.equal(
+    shortBannerName('2026-11-30 ~ 2026-12-04: [G] 戰國武神 巴薩拉斯 - 日本戰國時代武將們大集合！'),
+    '戰國武將'
+  );
+  assert.equal(shortBannerName('究極降臨 巨神宙斯 - 貓咪世界的偉大神們'), '天神');
+  assert.equal(shortBannerName('究極降臨 巨神宙斯'), '天神');
+  assert.equal(shortBannerName('超激烈爆彈'), '爆蛋');
+  assert.equal(shortBannerName('逆襲的戰士 黑暗英雄'), '黑暗英雄');
+  assert.equal(shortBannerName('絕命美少女 怪物萌娘隊'), '異世界美少女');
+  assert.equal(shortBannerName('電腦學園 銀河美少女團'), '電腦少女');
+  assert.equal(
+    shortBannerName('2026-12-09 ~ 2026-12-11: [S] 鋼鐵破壞者 - 對鋼鐵敵人效果絕大呀！'),
+    '鋼鐵破壞者'
+  );
+  assert.equal(
+    shortBannerName('2026-11-09 ~ 2026-11-16: [G] 熱血！大運動會 黑隊 - 「龍一」參戰！'),
+    '熱血！大運動會 黑隊'
+  );
+  assert.equal(
+    shortBannerName('2026-10-09 ~ 2026-10-16: 下載紀念選拔轉蛋 - 限定超激稀有角色「搖滾俏喵」參戰！'),
+    '下載紀念選拔轉蛋'
+  );
+});

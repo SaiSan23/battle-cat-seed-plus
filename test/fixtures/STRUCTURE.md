@@ -60,6 +60,10 @@ godfat 網址帶 `find=<id>`（搜貓）時命中格 class 換成 `found`、帶 
 **（2026-11-14 更新）** godfat 站台修改格子點擊事件處理，避免點擊格內 `<a>`（貓名或 `🐾`）時觸發選取，`onclick` 屬性由 `pick('<pos>')` 改為傳入第二個參數 `pick('<pos>', event)`（含 `G`、`R`、`RG` 變體）。
 `parser.js` 的 `PICK_RE`、`GUAR_RE`、`REROLL_RE`、`DUPE_GUAR_RE` 已放寬結尾匹配，相容新版 `, event` 參數及引號/空白變體。
 
+**（2026-12-06 實測更新）**
+- 2026-11-19 起 godfat 種子表路由改為 `/tracks`（舊根路徑 `/?seed=...` 會 301 導向 `/tracks?seed=...`；`/tracks/` 尾斜線為 404）。`godfat.js` 的 `buildEventUrl` 已改組 `/tracks?...`，`parseSeedParamsFromUrl` 同步支援 `/tracks` 與舊根路徑。
+- 2026-11-26 與 12-02 起 `#event_select` option 文字改為「`YYYY-MM-DD ~ YYYY-MM-DD: [標籤] 卡池名 - 活動說明`」（標籤含 `[G]`/`[S]`/`[P]`/`[L]`，且精簡部分描述文案）；`banner-names.js` 已對應去除標籤、新增系列名關鍵字並在 fallback 截去 ` - 說明`。
+
 ## 對計畫的影響（修訂）
 - `buildEventUrl`（Task 1）：新增可選 `forceGuaranteed` 參數。
 - Task 4（解析 Result 欄）：稀有度清單擴充為 `legend, exclusive, uber_fest, uber, supa_fest, supa, rare`；Result 格 = pick id **無 G 字尾**者。
