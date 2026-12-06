@@ -8,7 +8,7 @@ export function buildEventUrl({ seed, event, count, lang, last, forceGuaranteed,
     .filter((k) => values[k] !== undefined && values[k] !== null && values[k] !== '')
     .map((k) => `${k}=${encodeURIComponent(values[k])}`)
     .join('&');
-  return `${GODFAT_ORIGIN}?${qs}`;
+  return `${GODFAT_ORIGIN}tracks?${qs}`;
 }
 
 // /cats 清單頁（全貓依稀有度分組，供 lib/catlist.js 建對照表）；oCode＝擁有清單短碼
@@ -28,6 +28,8 @@ export function buildCatUrl(id, lang) {
   return `${GODFAT_ORIGIN}cats/${id}?lang=${encodeURIComponent(lang || 'tw')}`;
 }
 
+const SEED_PATHS = new Set(['', '/', '/tracks']);
+
 export function parseSeedParamsFromUrl(urlString) {
   let url;
   try {
@@ -36,7 +38,7 @@ export function parseSeedParamsFromUrl(urlString) {
     return null;
   }
   if (url.hostname !== 'bc.godfat.org') return null;
-  if (url.pathname !== '/' && url.pathname !== '') return null;
+  if (!SEED_PATHS.has(url.pathname)) return null;
   const seed = url.searchParams.get('seed');
   if (!seed) return null;
   const num = (v) => (v == null ? undefined : Number(v));
