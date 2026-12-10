@@ -8,6 +8,7 @@ import {
   serializeBackup, parseBackup,
 } from '../lib/owned.js';
 import { buildCatsUrl, buildCatUrl } from '../lib/godfat.js';
+import { godfatFetch } from '../lib/godfat-fetch.js';
 
 const qp = new URLSearchParams(location.search);
 const lang = qp.get('lang') || 'tw';
@@ -226,15 +227,15 @@ $('#import-preview').addEventListener('click', async () => {
   if (!code) { out.textContent = '看不出 o 短碼：請貼含 o= 的 godfat 網址或裸短碼'; return; }
   out.textContent = '讀取中…';
   try {
-    const res = await fetch(buildCatsUrl(lang, code));
+    const res = await godfatFetch(buildCatsUrl(lang, code)); // 被 Cloudflare 擋時改由 godfat 分頁代抓
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
     const ids = parseOwnedFromCatsDoc(doc);
     if (!ids.length) { out.textContent = '此短碼沒有勾選任何貓'; return; }
     pendingImport = { ids, code };
     showImportPreview('');
-  } catch {
-    out.textContent = '讀取失敗（離線或 godfat 無回應）';
+  } catch (err) {
+    out.textContent = `讀取失敗：${err.message}`;
   }
 });
 $('#import-result').addEventListener('click', (ev) => {
@@ -282,8 +283,9 @@ $('#export').addEventListener('click', async () => {
   let code = !owned.oDirty ? owned.oCode : null;
   if (!code) {
     $('#status').textContent = '向 godfat 換取 o 短碼中…';
-    code = await fetchOCode(owned.ids, lang);
-    if (!code) { $('#status').textContent = '換碼失敗（離線或 godfat 無回應）'; return; }
+    let fetchErr = null;
+    code = await fetchOCode(owned.ids, lang, null, { onError: (e) => { fetchErr = e; } });
+    if (!code) { $('#status').textContent = `換碼失敗：${fetchErr?.message || 'godfat 未回傳短碼'}`; return; }
     owned.oCode = code;
     owned.oDirty = false;
     saveOwned(owned);
@@ -294,9 +296,11 @@ $('#export').addEventListener('click', async () => {
 
 (async () => {
   $('#status').textContent = '載入貓咪目錄…';
-  const data = await loadCatList(lang);
+  let loadErr = null;
+  const data = await loadCatList(lang, { onError: (e) => { loadErr = e; } });
   if (!data) {
-    $('#status').textContent = '無法取得 /cats 目錄（離線且無快取）；連上網後重新整理即可';
+    $('#status').textContent =
+      `無法取得 /cats 目錄：${loadErr?.message || '未知錯誤'}；請先在瀏覽器開啟 bc.godfat.org 通過驗證，再重新整理本頁`;
     return;
   }
   byId = catsById(data.catMap);

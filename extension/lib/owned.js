@@ -3,6 +3,7 @@
 // 解碼＝解析 /cats?o=… 頁的 checked，編碼＝fetch ?t=<id>… 讓 godfat 302 轉出短碼。
 import { buildOwnedSyncUrl } from './godfat.js';
 import { clearCache } from './cache.js';
+import { godfatFetch, createGodfatFetch } from './godfat-fetch.js';
 
 const OWNED_KEY = 'bcsp:owned';
 
@@ -102,11 +103,15 @@ export function parseBackup(text) {
 }
 
 // 換碼：把 id 清單交給 godfat（302 → res.url 帶新 o 短碼）。失敗回 null，呼叫端退回不帶 o。
-export async function fetchOCode(ids, lang, fetchFn = globalThis.fetch) {
+export async function fetchOCode(ids, lang, fetchFn = null, { onError = null } = {}) {
   try {
-    const res = await fetchFn(buildOwnedSyncUrl([...ids], lang));
+    // godfatFetch：直接 fetch 被 Cloudflare 擋時改由 godfat 分頁代抓（見 godfat-fetch.js）
+    const doFetch = fetchFn ? createGodfatFetch({ fetchFn, chromeApi: null }) : godfatFetch;
+    const res = await doFetch(buildOwnedSyncUrl([...ids], lang));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return new URL(res.url).searchParams.get('o') || null;
-  } catch {
+  } catch (err) {
+    onError?.(err);
     return null;
   }
 }

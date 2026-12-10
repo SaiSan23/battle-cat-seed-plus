@@ -55,3 +55,19 @@ test('解析不到（結構變動）→ 過期快取頂著', async () => {
   const out = await loadCatList('tw', deps(makeStorage({ 'bcsp:cats2:tw': cached }), empty));
   assert.equal(out.catMap.get('貓Y').id, 9);
 });
+
+test('fetch 帶 credentials:include（Cloudflare cf_clearance cookie）', async () => {
+  let seenOpts;
+  const fetchFn = async (url, opts) => { seenOpts = opts; return { ok: true, text: async () => HTML }; };
+  await loadCatList('tw', deps(makeStorage(), fetchFn));
+  assert.deepEqual(seenOpts, { credentials: 'include' });
+});
+
+test('抓取 403 → onError 收到實際狀態、回 null（不誤報離線）', async () => {
+  const fetchFn = async () => ({ ok: false, status: 403, url: 'x', text: async () => 'challenge' });
+  let seen = null;
+  const out = await loadCatList('tw', { ...deps(makeStorage(), fetchFn), chromeApi: null, onError: (e) => { seen = e; } });
+  assert.equal(out, null);
+  assert.equal(seen.status, 403);
+  assert.match(seen.message, /403/);
+});

@@ -7,6 +7,7 @@ import { cacheKey, cacheGet, cacheSet, clearCache, purgeOldCaches } from '../lib
 import { planRoutes, MAX_TARGETS } from '../lib/route.js';
 import { actualRarity } from '../lib/rarity.js';
 import { loadCatList } from '../lib/catlist-loader.js';
+import { godfatFetch } from '../lib/godfat-fetch.js';
 import { loadOwned, saveOwned, fetchOCode } from '../lib/owned.js';
 import { groupState, rangeIndices } from '../lib/multiselect.js';
 
@@ -129,7 +130,7 @@ async function fetchBanner(id, useCount, force) {
     // force 為空字串時不傳 forceGuaranteed（原生：godfat 依場次必中旗標自動填保證欄）
     const forceGuaranteed = force ? Number(force) : undefined;
     const url = buildEventUrl({ seed, event: id, count: useCount, lang, last, forceGuaranteed });
-    const res = await fetch(url);
+    const res = await godfatFetch(url); // 被 Cloudflare 擋時改由 godfat 分頁代抓
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');

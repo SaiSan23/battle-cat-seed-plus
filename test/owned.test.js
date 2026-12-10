@@ -26,9 +26,10 @@ test('extractOCode：網址/裸短碼/垃圾輸入', () => {
 });
 
 test('fetchOCode：從轉址後的 res.url 取回新短碼；失敗回 null', async () => {
-  const fake = async () => ({ url: 'https://bc.godfat.org/cats?lang=tw&o=NEW42' });
+  // fetchOCode 經 godfatFetch，會檢查 res.ok/status → mock 需是完整 Response 形狀
+  const fake = async () => ({ ok: true, status: 200, url: 'https://bc.godfat.org/cats?lang=tw&o=NEW42', text: async () => '' });
   assert.equal(await fetchOCode([1, 2], 'tw', fake), 'NEW42');
-  const noO = async () => ({ url: 'https://bc.godfat.org/cats?lang=tw' });
+  const noO = async () => ({ ok: true, status: 200, url: 'https://bc.godfat.org/cats?lang=tw', text: async () => '' });
   assert.equal(await fetchOCode([], 'tw', noO), null);
   const boom = async () => { throw new Error('offline'); };
   assert.equal(await fetchOCode([1], 'tw', boom), null);
